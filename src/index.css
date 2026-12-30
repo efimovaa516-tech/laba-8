@@ -1,0 +1,233 @@
+/* ========== Общие переменные и базовые стили страницы ========== */
+
+:root {
+  --bg: #0b2545;          /* тёмно-синий, ночное небо (сейчас в коде напрямую не используется, фон задан ниже) */
+  --card: #ffffff;        /* карточка списка остаётся белой, чтобы текст читался */
+  --text: #1f2933;        /* основной цвет текста */
+  --muted: #7b8794;       /* приглушённый цвет для счётчика, пустого списка и выполненных задач */
+  --accent: #c81d25;      /* красный акцент: кнопка «Добавить», активный фильтр */
+  --danger: #d64545;      /* цвет кнопки «Удалить» */
+  --border: #d9dee5;      /* цвет границ полей и кнопок */
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;  /* системный шрифт с запасными вариантами */
+  color: var(--text);     /* цвет текста по умолчанию для всей страницы */
+  /* Градиент от тёмно-синего к синему. fixed: градиент остаётся на месте при прокрутке */
+  background: linear-gradient(180deg, #0b2545 0%, #1b4965 100%) fixed;
+}
+
+body {
+  margin: 0;                /* убираем отступы браузера по умолчанию */
+  min-height: 100vh;        /* тело страницы занимает минимум всю высоту окна */
+  background: transparent;  /* фон уже задан у :root, здесь его убираем, чтобы не перекрыть градиент */
+}
+
+/* ========== Карточка приложения ========== */
+
+.app {
+  max-width: 520px;                         /* ширина карточки не больше 520 пикселей */
+  margin: 40px auto;                        /* отступ сверху и снизу 40px, по центру по горизонтали */
+  padding: 24px;                            /* внутренний отступ от края карточки до содержимого */
+  background: var(--card);                  /* белый фон карточки */
+  border-radius: 12px;                      /* скруглённые углы */
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);  /* лёгкая тень, отделяет карточку от фона */
+}
+
+h1 {
+  margin: 0 0 20px;   /* убираем верхний отступ, снизу оставляем 20px до формы */
+  font-size: 24px;
+}
+
+/* ========== Общие стили кнопок и полей ========== */
+
+button {
+  padding: 8px 12px;                /* размер кнопки: вертикально 8px, горизонтально 12px */
+  border: 1px solid var(--border);  /* тонкая рамка */
+  border-radius: 8px;               /* скруглённые углы */
+  background: #fff;                 /* белый фон по умолчанию */
+  cursor: pointer;                  /* при наведении курсор становится рукой */
+  font: inherit;                    /* шрифт берётся от родителя, а не от стандартного для кнопок */
+}
+
+button:hover {
+  border-color: var(--accent);  /* при наведении рамка становится красной */
+}
+
+input[type='text'] {
+  flex: 1;                          /* поле занимает всё свободное место в строке */
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+/* ========== Форма добавления задачи ========== */
+
+.todo-form {
+  display: flex;        /* поле и кнопка стоят в одну строку */
+  gap: 8px;             /* расстояние между полем и кнопкой */
+  margin-bottom: 16px;  /* отступ до панели фильтров */
+}
+
+.todo-form button {
+  background: var(--accent);  /* красный фон кнопки «Добавить» */
+  border-color: var(--accent);
+  color: #fff;                /* белый текст на красном фоне */
+}
+
+/* ========== Панель фильтров ========== */
+
+.todo-filters {
+  display: flex;             /* кнопки фильтров, счётчик и кнопка очистки в одну строку */
+  flex-wrap: wrap;           /* на узком экране элементы переносятся на следующую строку */
+  align-items: center;       /* выравнивание по вертикали по центру */
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.filter-buttons {
+  display: flex;   /* три кнопки фильтров стоят в ряд */
+  gap: 4px;        /* небольшое расстояние между ними */
+}
+
+/* Активный фильтр выделяем красным фоном. Селектор точнее, чем просто .active, чтобы не задеть другие элементы */
+.filter-buttons button.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.counter {
+  margin-left: auto;        /* прижимает счётчик к правому краю панели */
+  color: var(--muted);      /* серый цвет, чтобы не отвлекал */
+  font-size: 14px;
+}
+
+.clear {
+  font-size: 13px;  /* кнопка «Очистить выполненные» мельче остальных */
+}
+
+/* ========== Список задач ========== */
+
+.todo-list {
+  list-style: none;  /* убираем маркеры списка */
+  margin: 0;
+  padding: 0;
+}
+
+.todo-list li {
+  display: flex;                            /* чекбокс, текст и кнопка в одну строку */
+  align-items: center;                      /* выравнивание по центру по вертикали */
+  gap: 10px;
+  padding: 10px 0;                          /* отступы сверху и снизу внутри строки */
+  border-bottom: 1px solid var(--border);   /* разделитель между задачами */
+}
+
+.todo-list li > span {
+  flex: 1;                     /* текст задачи занимает всё свободное место и отодвигает кнопку вправо */
+  word-break: break-word;      /* длинные слова без пробелов переносятся, а не выходят за карточку */
+  cursor: text;                /* курсор как в текстовом поле, намекает на двойной клик для редактирования */
+}
+
+/* Выполненная задача: зачёркнутый серый текст */
+.todo-list li.done > span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.edit-input {
+  flex: 1;  /* поле редактирования занимает место текста задачи */
+}
+
+/* Кнопка удаления: красный текст, рамка появляется только при наведении */
+.delete {
+  color: var(--danger);
+  border-color: transparent;  /* рамка невидима, пока кнопка не в фокусе */
+}
+
+.delete:hover {
+  border-color: var(--danger);
+}
+
+/* Сообщение «Задач пока нет» */
+.empty {
+  color: var(--muted);
+  text-align: center;  /* по центру */
+  padding: 24px 0;     /* отступы сверху и снизу, чтобы сообщение не прилипало к форме */
+}
+
+/* ========== Снег на фоне ========== */
+
+/* Снег — псевдоэлемент body, поэтому не требует дополнительной разметки */
+body::before {
+  content: '';                  /* псевдоэлемент без текста, нужен только для фона */
+  position: fixed;              /* закреплён относительно окна, не уезжает при прокрутке */
+  inset: 0;                     /* растягивается на всё окно (top, right, bottom, left = 0) */
+  z-index: -1;                  /* ниже карточки приложения, поэтому карточка закрывает снег */
+  pointer-events: none;         /* снег не перехватывает клики по кнопкам и задачам */
+  background-image:
+    radial-gradient(circle, #fff 1.5px, transparent 2px),   /* крупные снежинки */
+    radial-gradient(circle, #fff 1px, transparent 1.5px);   /* мелкие снежинки */
+  background-size: 120px 120px, 80px 80px;  /* размер плитки для каждого слоя снежинок */
+  animation: snow 14s linear infinite;      /* анимация падения, бесконечная и равномерная */
+  opacity: 0.7;                             /* снег полупрозрачный, не спорит с текстом */
+}
+/* Блок очистки: выпадающий список и кнопка рядом */
+/* Блок очистки: кнопка и выпадающее меню под ней */
+.clear-box {
+  position: relative;
+}
+
+.clear-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 10;
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  min-width: 180px;
+  background: var(--card);
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.clear-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text);
+}
+
+.clear-menu button:hover:not(:disabled) {
+  background: #f0f2f5;
+}
+
+.clear-menu button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Сдвиг кратен размеру плитки (240 = 2×120, 160 = 2×80), поэтому цикл без рывка */
+@keyframes snow {
+  from { background-position: 0 0, 0 0; }
+  to   { background-position: 0 240px, 0 160px; }
+}
+
+/* ========== Адаптация под телефон ========== */
+
+@media (max-width: 480px) {
+  .app {
+    margin: 16px;   /* меньше отступ от краёв экрана */
+    padding: 16px; /* меньше внутренний отступ, чтобы сохранить место под текст */
+  }
+  .counter {
+    margin-left: 0;  /* отменяем прижатие вправо */
+    width: 100%;     /* счётчик занимает всю строку и уходит на отдельную линию */
+  }
+}
